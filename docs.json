@@ -19,7 +19,8 @@
         "group": "Start Here",
         "pages": [
           "index",
-          "identity/overview"
+          "identity/overview",
+          "infrastructure/auth-access-workflow"
         ]
       },
       {
