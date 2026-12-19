@@ -85,3 +85,12 @@ Client IDs and secrets are created in the provider consoles and entered only thr
 - Verify the domain in GitHub organisations that should trust `shivanshsethi.in` email identities.
 - Confirm Google Workspace domain verification and which `dev`/`me`/`x` accounts exist before using Google as the primary IdP.
 - Complete the Cloudflare dashboard/API inventory of members, Access applications, policies, groups, identity providers, tunnels, Workers and Pages before enforcing new policies.
+
+
+## Status update — 20 December 2026
+
+- Portfolio: `shivansh-portfolio-new` Cloudflare Pages project (source `shivanshsethios/shivansh-sethi-portfolio`, build `npm run build`, output `build/client`) was fixed by removing the placeholder KV binding from `wrangler.toml` and setting name/output/compatibility; `https://shivansh-portfolio-new.pages.dev` now serves the portfolio. Apex/`www` cutover follows parity checks; old origin is kept for rollback.
+- GitHub organisation domain: `shivanshsethi.in` is now Verified in `shivanshos-lab`, `shivanshos` and `shivanshsos` via DNS TXT records `_gh-shivanshos-lab-o` and `_gh-shivanshsos-o` (plus the pre-existing `shivanshos` verification). Keep those TXT records.
+- Team repository access: `shivanshos/core` has Write on `.github`, `ai-agents`, `core`, `design`, `docs` and `homelab`. `shivanshsos` currently has no repositories, so `dev` has no grants yet. Lab grants are recorded in the migration register.
+- Email privacy: `shivanshos-owner` (`lab@shivanshsethi.in`) and `shivanshos-git` (`shivanshos@icloud.com`) now keep email addresses private. Two unverified addresses remain pending manual removal in GitHub settings.
+- Access groups target remains `homelab-admin`, `dev`, `docs-readers`, `ai-operators` plus service groups for agents/hooks/bots/api. Gateway hostnames: `ai` (AI gateway), `agents`/`mcp` (agents/MCP), `hooks`/`webhooks` (signed webhook receivers), `bots` (bots), `api` (API gateway routes). Enforce Access one hostname at a time with break-glass retained.
