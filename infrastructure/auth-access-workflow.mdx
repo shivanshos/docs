@@ -1,0 +1,87 @@
+---
+title: Infrastructure, auth, access and workflow
+description: Target identity, Cloudflare, GitHub and homelab access architecture for shivanshsethi.in.
+---
+
+# Infrastructure, auth, access and workflow
+
+Last audited: 20 December 2026. This page records the target architecture and the safeguards for changing it. It contains no secrets, tokens, client secrets or recovery codes.
+
+## Identity map
+
+| Surface | Account | Primary email | Role |
+| --- | --- | --- | --- |
+| Public frontend | `shivanshsethios` | `dev@shivanshsethi.in` | Public development identity |
+| Personal development | `shivanshsethi-HQ` | `me@shivanshsethi.in` | Personal/HQ development |
+| Homelab and lab control | `shivanshos-owner` | `lab@shivanshsethi.in` | Homelab/lab administration |
+| Professional boundary | `Shivansh9000` | `shivansh@aiotize.com` | AIOTIZE, kept separate |
+| Legacy public account | `S-Sethi8` | `shivanshsethi88@gmail.com` | Gmail recovery/legacy |
+| Small ShivanshOS account | `shivanshos-git` | `shivanshos@icloud.com` | iCloud recovery/legacy |
+
+The `dev@`, `me@` and `x@shivanshsethi.in` addresses form the domain identity cluster. `lab@shivanshsethi.in` is separate homelab administration. Outlook, iCloud and Gmail are external recovery routes. AIOTIZE identities and organisations remain separate from the personal estate.
+
+## GitHub organisations and teams
+
+| Organisation | Purpose | Team |
+| --- | --- | --- |
+| `shivanshos-lab` | Private homelab/lab control | `core`: owner, HQ and ios accounts |
+| `shivanshos` | Public ShivanshOS | `core`: ios, HQ and owner accounts |
+| `shivanshsos` | Personal development | `dev`: HQ, ios and owner accounts |
+
+New teams start with no repository access. Repository access is granted explicitly, per repository or per reviewed group, rather than by broad organisation-wide grants.
+
+## Hostname target map
+
+| Hostname | Purpose | Access target |
+| --- | --- | --- |
+| `shivanshsethi.in`, `www` | Portfolio | Public, Cloudflare Pages |
+| `docs.shivanshsethi.in` | Infrastructure documentation | Public or read-only docs |
+| `os.shivanshsethi.in` | Homelab dashboards | Cloudflare Tunnel + Access, homelab-admin group |
+| `*.os.shivanshsethi.in` | Private homelab services | Tunnel + Access, only after per-service audit |
+| `ai.shivanshsethi.in` | AI gateway | Access/service tokens, rate limits |
+| `agents.shivanshsethi.in`, `mcp.shivanshsethi.in` | AI agents and MCP | Access/service tokens, least privilege |
+| `hooks.shivanshsethi.in`, `webhooks.shivanshsethi.in` | Webhook receivers | Signed webhooks, no browser SSO assumption |
+| `bots.shivanshsethi.in` | Bots | Platform verification and secrets in a vault |
+| `api.shivanshsethi.in` | API gateway routes | Per-route auth and rate limits |
+| `auth`, `vault`, `git`, `lab`, `dev`, `app`, `cat`, `ollama`, `spectre`, `accessos` subdomains | Audited services | Keep existing routes until inventoried; protect private services with Access |
+
+## Cloudflare and SSO target
+
+1. Keep the existing Cloudflare account owner as break-glass. Do not remove the last owner or the only working login method.
+2. Add Google Workspace (`shivanshsethi.in`) as the primary identity provider for public/dev access, restricted to the domain cluster.
+3. Add GitHub as a secondary identity provider for the mapped GitHub accounts, restricted by organisation/team where supported.
+4. Add Authentik only for homelab/lab services that need local identity, federation or offline resilience. Authentik must not become a single point of lockout for the lab.
+5. Create Access groups before policies: `homelab-admin`, `dev`, `docs-readers`, `ai-operators`, and service-specific groups. Test each identity provider with a non-enforcing or test application first.
+6. Enforce Access one hostname at a time, starting with a low-risk dashboard, and verify owner, HQ and ios logins plus break-glass recovery before moving to the next hostname.
+
+Client IDs and secrets are created in the provider consoles and entered only through the secure secret flow or a vault. They are never committed to Git, pasted into docs, or shared in chat.
+
+## DNS and mail safeguards
+
+- Preserve iCloud MX, SPF, DKIM and DMARC records.
+- Do not enable Cloudflare Email Routing unless mail flow is redesigned and approved separately.
+- Do not delete DNS records without listing the exact records and obtaining approval.
+- Prefer adding new hostnames and routes over changing working records. Keep changes reversible and record before/after state.
+
+## Workers, Pages, Tunnel and gateway workflow
+
+- Portfolio and docs are static/Pages surfaces; deploy from Git and verify the custom domain after each release.
+- Homelab dashboards are reached through Cloudflare Tunnel; no direct inbound ports are opened for private services.
+- AI, MCP, webhook, bot and API routes sit behind a gateway layer with per-route authentication, signing, rate limits and logging. Browser SSO is not assumed for machine-to-machine routes.
+- Workers changes are staged, tested on a preview or low-risk route, then promoted. Secrets live in Cloudflare/vault secret stores, not in Worker code or Git.
+
+## Change workflow
+
+1. Audit and record current state.
+2. Propose the exact change, affected hostname/account, rollback and lockout risk.
+3. Obtain approval for enforcement, DNS deletion, identity-provider changes and secret creation.
+4. Apply the smallest reversible change.
+5. Verify from a fresh session and with break-glass access.
+6. Update this page and the migration register.
+
+## Known rectification items
+
+- Remove or verify stale unverified email addresses on GitHub accounts after confirming they are not needed for recovery.
+- Verify the domain in GitHub organisations that should trust `shivanshsethi.in` email identities.
+- Confirm Google Workspace domain verification and which `dev`/`me`/`x` accounts exist before using Google as the primary IdP.
+- Complete the Cloudflare dashboard/API inventory of members, Access applications, policies, groups, identity providers, tunnels, Workers and Pages before enforcing new policies.
